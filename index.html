@@ -53,6 +53,7 @@ button{cursor:pointer;width:auto;background:var(--acc);color:#fff;border:0;font-
   <label>Or paste chords + lyrics</label>
   <textarea id="raw"></textarea>
   <div class="row" style="margin-top:6px"><button id="parse">Build sheet</button><button class="g" id="reset">Reset chord edits</button></div>
+  <div class="note" id="stat"></div>
 
   <label>Title / Artist</label>
   <div class="row"><input id="title" value="Mande Um Sinal"><input id="artist" value="Marina Sena"></div>
@@ -61,7 +62,7 @@ button{cursor:pointer;width:auto;background:var(--acc);color:#fff;border:0;font-
   <div class="row"><input id="okey" value="D" style="max-width:70px"><select id="tkey"></select></div>
   <label>Transpose</label>
   <div class="step"><button class="g" id="dn">−</button><b id="st">0</b><button class="g" id="up">+</button>
-    <select id="acc" style="flex:1"><option value="s">Sharps ♯</option><option value="f">Flats ♭</option></select></div>
+    <select id="acc" style="flex:1"><option value="a">Auto ♯/♭</option><option value="s">Sharps ♯</option><option value="f">Flats ♭</option></select></div>
 
   <label>Font</label>
   <select id="font"><option>Courier Prime</option><option>Courier New</option><option>Inconsolata</option><option>IBM Plex Mono</option><option>JetBrains Mono</option><option>Space Mono</option></select>
@@ -99,12 +100,13 @@ Eu quero, ah, eu quero ver
 Hum, eu quero você`;
 $('tkey').innerHTML=SH.map((n,i)=>`<option value="${i}">${FL[i]===n?n:n+' / '+FL[i]}</option>`).join('');
 
-function name(i){return ($('acc').value==='s'?SH:FL)[((i%12)+12)%12]}
-function tr(c,s){return c.replace(/(^|\/)([A-G][#b]?)/g,(m,p,n)=>p+name(IDX[n]+s))}
+function useFlat(){const v=$('acc').value;if(v!=='a')return v==='f';const k=kp();if(!k)return false;const t=((k.i+semi)%12+12)%12,mn=/^m(?!aj)/.test(k.s);return (mn?[2,7,0,5,10,3]:[5,10,3,8,1,6]).includes(t)}
+function name(i){return (useFlat()?FL:SH)[((i%12)+12)%12]}
+function tr(c,s){if(!s)return c;return c.replace(/(^|\/)([A-G][#b]?)/g,(m,p,n)=>p+name(IDX[n]+s))}
 function kp(){const m=$('okey').value.trim().match(/^([A-G][#b]?)(.*)$/);return m?{i:IDX[m[1]],s:m[2]}:null}
 let gotKey=false;
 function pre(t){
-  t=t.replace(/\r/g,'').replace(/\[([^\]]+)\]\(https?:[^)]*\)/g,'$1');
+  t=t.replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').replace(/\r/g,'').replace(/\[([^\]]+)\]\(https?:[^)]*\)/g,'$1');
   const L=t.split('\n');let ti=-1;
   for(let i=0;i<Math.min(L.length,8);i++)if(/^\s*(tom|key)\s*:/i.test(L[i])){ti=i;break}
   if(ti>=0){const q=L[ti].split(':')[1].trim().match(/^[A-G][#b]?m?/);if(q){$('okey').value=q[0];gotKey=true}
@@ -144,7 +146,7 @@ function render(){
 function esc(t){return t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
 function build(){gotKey=false;blocks=parse(pre($('raw').value));semi=0;
   if(!gotKey){for(const b of blocks)for(const l of b)if(l.t==='ch'&&!gotKey){const c=l.c.find(x=>!x.fx);if(c){$('okey').value=c.o.match(/^[A-G][#b]?/)[0];gotKey=true}}}
-  sync();render()}
+  sync();render();const n=blocks.flat().filter(l=>l.t==='ch').reduce((a,l)=>a+l.c.filter(c=>!c.fx).length,0);$('stat').textContent=n?`✓ ${n} chords detected`:'⚠ No chords detected, check the pasted text'}
 function sync(){const k=kp();$('tkey').innerHTML=[...Array(12)].map((_,i)=>`<option value="${i}">${name(i)}${k?k.s:''}</option>`).join('');if(k)$('tkey').value=((k.i+semi)%12+12)%12}
 $('sheet').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('sheet').addEventListener('focusout',e=>{
@@ -153,7 +155,7 @@ $('sheet').addEventListener('focusout',e=>{
   const auto=ch.fx?ch.o:tr(ch.o,semi);
   if(v&&v!==auto&&v!==ch.v){ch.v=v;render()}else if(!v){ch.v=null;render()}
 });
-$('parse').onclick=build;
+$('parse').onclick=build;let tm;$('raw').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(build,350)});
 $('reset').onclick=()=>{blocks.forEach(b=>b.forEach(l=>l.c&&l.c.forEach(c=>c.v=null)));render()};
 $('up').onclick=()=>{semi=(semi+1)%12;sync();render()};
 $('dn').onclick=()=>{semi=(semi+11)%12;sync();render()};
