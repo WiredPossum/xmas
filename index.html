@@ -46,7 +46,9 @@ button{cursor:pointer;width:auto;background:var(--acc);color:#fff;border:0;font-
 
   <label>Cifra Club link</label>
   <div class="row"><input id="url" placeholder="https://www.cifraclub.com.br/artist/song/"><button id="load">Load</button></div>
-  <div class="note" id="msg">Link loading works when this file is hosted on your own site or opened locally. Otherwise paste the text below.</div>
+  <div class="note" id="msg">Free public proxies are unreliable. If loading fails, paste the text below, or set your own proxy (below).</div>
+  <details style="margin-top:6px"><summary class="note" style="cursor:pointer">Your own proxy (optional, most reliable)</summary>
+  <input id="proxy" placeholder="https://your-worker.workers.dev/" style="margin-top:6px"></details>
 
   <label>Or paste chords + lyrics</label>
   <textarea id="raw"></textarea>
@@ -148,16 +150,23 @@ $('load').onclick=async()=>{
   if(!/cifraclub\./.test(u)){m.textContent='Paste a cifraclub.com or cifraclub.com.br link.';return}
   m.textContent='Loading…';
   try{
-    const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(u));
-    const d=new DOMParser().parseFromString(await r.text(),'text/html');
+    const e=encodeURIComponent(u),px=$('proxy').value.trim();
+    try{localStorage.setItem('px',px)}catch(_){}
+    const tries=[];if(px)tries.push(px+(px.includes('?')?'&':'?')+'url='+e);
+    tries.push('https://corsproxy.io/?'+e,'https://api.codetabs.com/v1/proxy?quest='+u,'https://api.allorigins.win/raw?url='+e,'https://thingproxy.freeboard.io/fetch/'+u);
+    let html='';
+    for(const t of tries){try{const r=await fetch(t);const x=await r.text();if(r.ok&&/<pre/i.test(x)){html=x;break}}catch(_){}}
+    if(!html)throw 0;
+    const d=new DOMParser().parseFromString(html,'text/html');
     const pre=d.querySelector('pre');if(!pre)throw 0;
     $('raw').value=pre.textContent;
     const t=d.querySelector('h1'),a=d.querySelector('h2 a,.t3 a'),k=d.querySelector('#cifra_tom a,#cifra_tom');
     if(t)$('title').value=t.textContent.trim();if(a)$('artist').value=a.textContent.trim();
     if(k){const q=k.textContent.trim().match(/[A-G][#b]?/);if(q)$('okey').value=q[0]}
     build();m.textContent='Loaded ✓';
-  }catch(e){m.textContent='Could not load from this page (browser security blocks it here). Open the song on Cifra Club, copy the chords and paste them above.'}
+  }catch(e){m.textContent='Could not load: the public proxies failed or were blocked. Copy the chords from Cifra Club and paste them above, or set your own proxy.'}
 };
+try{$('proxy').value=localStorage.getItem('px')||''}catch(_){}
 build();
 </script>
 </body>
