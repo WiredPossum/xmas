@@ -8,25 +8,20 @@
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font:12px 'Segoe UI',Tahoma,Arial,sans-serif;color:#1e395b;background:#bfd1e8;overflow:hidden}
-.app{height:100vh;display:grid;grid-template-rows:30px 25px auto 1fr 24px}
+.app{height:100vh;display:grid;grid-template-rows:30px auto 1fr 24px}
 .tb{background:linear-gradient(#e6eefa,#c9daef);display:flex;align-items:center;justify-content:center;border-bottom:1px solid #9db6d6;color:#33557f;font-size:12px}
-.orb{position:absolute;left:5px;top:2px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 25%,#fff,#e6eefa 35%,#9fbbe0 75%,#6f95c9);border:2px solid #7d9bc7;z-index:5;box-shadow:0 1px 3px rgba(0,0,0,.45);display:grid;place-items:center;font:700 20px Cambria,serif;color:#2b579a}
-.tabs{display:flex;gap:2px;padding:3px 0 0 62px;background:linear-gradient(#cddff3,#bcd1ea);border-bottom:1px solid #8ba7cc}
-.tab{padding:2px 16px;border:1px solid transparent;border-bottom:0;border-radius:3px 3px 0 0;background:none;color:#15428b;font:inherit;cursor:pointer}
-.tab:hover{border-color:#c6d6ea}.tab.on{background:linear-gradient(#f6faff,#dde9f7);border-color:#8ba7cc;height:23px}
-.rb{display:none;height:98px;padding:4px 6px 0;background:linear-gradient(#eef4fc,#dce8f7 45%,#c8dbf1);border-bottom:1px solid #8ba7cc}
-.rb.on{display:flex}
+.orb{position:absolute;left:6px;top:0;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 50% 25%,#fff,#e6eefa 35%,#9fbbe0 75%,#6f95c9);border:2px solid #7d9bc7;z-index:5;box-shadow:0 1px 3px rgba(0,0,0,.45);display:grid;place-items:center;font:700 18px Cambria,serif;color:#2b579a}
+.rb{display:flex;flex-wrap:wrap;gap:2px 0;padding:8px 6px 0;background:linear-gradient(#eef4fc,#dce8f7 45%,#c8dbf1);border-bottom:1px solid #8ba7cc}
 .grp{display:flex;flex-direction:column;border-right:1px solid #a8bfdc;padding:0 9px}
-.gb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.gb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:72px}
 .gn{text-align:center;color:#3e6aaa;font-size:11px;padding:2px 0 3px}
-.r{display:flex;align-items:center;gap:5px;white-space:nowrap}.r>span{min-width:76px}
-.r.h{gap:6px}
+.r{display:flex;align-items:center;gap:5px;white-space:nowrap}.r>span{min-width:62px}
 input,select{font:12px 'Segoe UI',Tahoma,sans-serif;height:22px;border:1px solid #9fb5d3;background:#fff;color:#1e395b;padding:0 4px}
-input[type=color]{padding:0;width:40px}input[type=checkbox]{height:auto}
+input[type=color]{padding:0;width:40px}input[type=checkbox]{height:auto;margin:0}
 .btn{height:22px;padding:0 9px;border:1px solid #9fb5d3;border-radius:3px;background:linear-gradient(#fbfdff,#dbe8f8 50%,#c6d9ef 50%,#dce9f8);color:#1e395b;font:inherit;cursor:pointer}
 .btn:hover{border-color:#e0a030;background:linear-gradient(#fffbea,#ffeaaa 50%,#ffd868 50%,#ffeaa8)}
-.big{width:84px;height:68px;white-space:normal;line-height:1.25;font-size:11.5px}
-.ws{display:grid;grid-template-columns:minmax(300px,40%) 1fr;min-height:0}
+.big{width:74px;height:66px;white-space:normal;line-height:1.25;font-size:11.5px}
+.ws{display:grid;grid-template-columns:minmax(300px,38%) 1fr;min-height:0}
 .ws.ne{grid-template-columns:1fr}.ws.ne .ed{display:none}
 .ed{display:flex;flex-direction:column;min-height:0;background:#dbe6f5;border-right:1px solid #7f9bc2}
 .ed h3{margin:0;padding:5px 10px;font-size:12px;font-weight:600;background:linear-gradient(#e9f1fb,#c9dbf1);border-bottom:1px solid #9db6d6;display:flex;justify-content:space-between;align-items:center}
@@ -35,51 +30,52 @@ input[type=color]{padding:0;width:40px}input[type=checkbox]{height:auto}
 .ed .note{padding:2px 12px 8px;color:#4b6a93;font-size:11px}#stat{font-weight:600}
 .doc{overflow:auto;padding:20px 0 30px;background:linear-gradient(#8fa6c6,#a7bad4)}
 .pg{width:210mm;height:297mm;margin:0 auto 18px;background:#fff;color:#000;box-shadow:0 0 7px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
-.hd{text-align:center;margin-bottom:1.1em}.hd h2{margin:0;font-size:1.45em}.hd small{font-size:.55em}.art{font-size:.85em;color:#444}
-.cols{flex:1;min-height:0;display:flex;gap:8mm}.col{flex:1;min-width:0;overflow:hidden}
-.u{break-inside:avoid}.u.g{margin-top:.9em}.col>.u:first-child{margin-top:0}
-.sec{font-weight:700;text-transform:uppercase}
+.hd{font-family:Arial,'Liberation Sans',Helvetica,sans-serif;text-align:center;margin-bottom:12pt}
+.hd h2{margin:0;font-size:16pt;font-weight:700}.hd small{font-size:11pt}.hd .capo{font-size:11pt;font-weight:700;margin-top:4pt}
+.cols{flex:1;min-height:0;display:flex}.col{flex:1 1 0;min-width:0;overflow:hidden}
+.col:not(:last-child){padding-right:4mm}.col+.col{padding-left:4mm}
+#pages.dv .col+.col{border-left:2px solid #000}
+.u.g{margin-top:.9em}.col>.u:first-child{margin-top:0}
+.sec{font-weight:700;height:1.25em;white-space:pre}
 .cl{position:relative;height:1.25em;white-space:pre}.ly{white-space:pre;height:1.25em}
 .cl span{position:absolute;font-weight:700;color:var(--cc);outline:none;cursor:text;padding:0 1px}
-.cl span:hover,.cl span:focus{background:#fde68a}
+.cl span.lab{color:#000;cursor:default}
+.cl span:hover:not(.lab),.cl span:focus{background:#fde68a}
 .hint{margin:auto;color:#8a97aa;font:14px 'Segoe UI',sans-serif;text-align:center;padding:0 30mm}
 .sb{display:flex;align-items:center;gap:22px;padding:0 12px;background:linear-gradient(#dde8f7,#bfd3ed);border-top:1px solid #8ba7cc;font-size:11.5px}.sb .sp{flex:1}
-.sb input{width:130px;height:14px;padding:0}
 @page{size:A4;margin:0}
-@media print{body{overflow:visible;background:#fff}.app{display:block;height:auto}.tb,.tabs,.rb,.ed,.sb,.hint,.orb{display:none!important}.ws{display:block}.doc{overflow:visible;padding:0;background:#fff}#pages{zoom:1!important}.pg{margin:0;box-shadow:none;height:296.5mm;break-after:page}.pg:last-child{break-after:auto}.cl span:hover{background:none}}
+@media print{body{overflow:visible;background:#fff}.app{display:block;height:auto}.tb,.rb,.ed,.sb,.hint,.orb{display:none!important}.ws{display:block}.doc{overflow:visible;padding:0;background:#fff}#pages{zoom:1!important}.pg{margin:0;box-shadow:none;height:296.5mm;break-after:page}.pg:last-child{break-after:auto}.cl span:hover{background:none}}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="tb"><div class="orb">C</div><span id="tt">Folha de Cifras</span></div>
-<div class="tabs"><button class="tab on" data-r="r1">Início</button><button class="tab" data-r="r2">Layout</button><button class="tab" data-r="r3">Exibição</button></div>
-<div>
-<div class="rb on" id="r1">
+<div class="tb"><div class="orb">C</div><span>Folha de Cifras</span></div>
+<div class="rb">
  <div class="grp"><div class="gb">
-  <div class="r"><span>Título</span><input id="title" style="width:170px"></div>
-  <div class="r"><span>Artista</span><input id="artist" style="width:170px"></div></div><div class="gn">Música</div></div>
+  <div class="r"><span>Título</span><input id="title" style="width:150px"></div>
+  <div class="r"><span>Artista</span><input id="artist" style="width:150px"></div>
+  <label class="r"><input type="checkbox" id="showkey" checked>Mostrar o tom no título</label></div><div class="gn">Música</div></div>
  <div class="grp"><div class="gb">
-  <div class="r"><span>Tom original</span><input id="okey" style="width:62px" placeholder="Ex.: Dm"></div>
-  <div class="r"><span>Tom desejado</span><select id="tkey" style="width:62px"></select></div>
-  <div class="r h"><span>Transpor</span><button class="btn" id="dn">−</button><b id="st" style="min-width:26px;text-align:center">0</b><button class="btn" id="up">+</button></div></div><div class="gn">Tom</div></div>
+  <div class="r"><span>Tom original</span><input id="okey" style="width:56px" placeholder="Ex.: Dm"></div>
+  <div class="r"><span>Tom desejado</span><select id="tkey" style="width:56px"></select></div>
+  <div class="r"><span>Transpor</span><button class="btn" id="dn">−</button><b id="st" style="min-width:24px;text-align:center">0</b><button class="btn" id="up">+</button></div></div><div class="gn">Tom</div></div>
  <div class="grp"><div class="gb">
-  <div class="r"><select id="font" style="width:150px"><option>Courier Prime</option><option>Courier New</option><option>Inconsolata</option><option>IBM Plex Mono</option><option>JetBrains Mono</option><option>Space Mono</option></select></div>
-  <div class="r"><span style="min-width:56px">Tamanho</span><input id="fs" type="number" min="6" max="22" step=".5" value="11" style="width:56px"><span style="min-width:0">pt</span></div>
-  <div class="r"><span style="min-width:56px">Acordes</span><input id="cc" type="color" value="#000000"><select id="acc" style="width:92px"><option value="a">Notação auto</option><option value="s">Sustenidos ♯</option><option value="f">Bemóis ♭</option></select></div></div><div class="gn">Fonte</div></div>
- <div class="grp"><div class="gb"><div class="r">
+  <div class="r"><span>Capotraste</span><select id="capo" style="width:92px"><option value="0">Sem capo</option></select></div>
+  <div class="r"><span>Notação</span><select id="acc" style="width:92px"><option value="a">Automática</option><option value="s">Sustenidos ♯</option><option value="f">Bemóis ♭</option></select></div></div><div class="gn">Violão</div></div>
+ <div class="grp"><div class="gb">
+  <div class="r"><select id="font" style="width:140px"><option>Courier Prime</option><option>Courier New</option><option>Inconsolata</option><option>IBM Plex Mono</option><option>JetBrains Mono</option><option>Space Mono</option></select></div>
+  <div class="r"><span style="min-width:52px">Tamanho</span><input id="fs" type="number" min="6" max="24" step=".5" value="11" style="width:52px"><span style="min-width:0">pt</span></div>
+  <div class="r"><span style="min-width:52px">Acordes</span><input id="cc" type="color" value="#000000"></div></div><div class="gn">Fonte</div></div>
+ <div class="grp"><div class="gb">
+  <div class="r"><span>Colunas</span><select id="ncol"><option>1</option><option>2</option></select><label class="r"><input type="checkbox" id="dv" checked>Divisória</label></div>
+  <div class="r"><span>Margens</span><input id="mg" type="number" min="5" max="30" value="15" style="width:50px"><span style="min-width:0">mm</span></div>
+  <div class="r"><span>Linhas longas</span><select id="lw"><option value="w">Quebrar</option><option value="f">Reduzir fonte</option><option value="k">Manter</option></select></div></div><div class="gn">Página</div></div>
+ <div class="grp"><div class="gb">
+  <div class="r"><span>Rótulos</span><select id="lab"><option value="b">[Colchetes]</option><option value="u">MAIÚSCULAS</option><option value="p">Simples</option></select></div>
+  <div class="r"><span>Zoom</span><input type="range" id="zm" min="40" max="160" value="100" style="width:90px;padding:0"><b id="zv" style="min-width:34px">100%</b></div>
+  <label class="r"><input type="checkbox" id="sed" checked>Mostrar o editor</label></div><div class="gn">Exibição</div></div>
+ <div class="grp" style="border:0"><div class="gb"><div class="r">
   <button class="btn big" id="print">Imprimir / Salvar PDF</button><button class="btn big" id="undo">Desfazer edições de acordes</button><button class="btn big" id="clear">Limpar tudo</button></div></div><div class="gn">Documento</div></div>
-</div>
-<div class="rb" id="r2">
- <div class="grp"><div class="gb"><div class="r"><span style="min-width:0">Número de colunas</span><select id="ncol"><option>1</option><option>2</option></select></div></div><div class="gn">Colunas</div></div>
- <div class="grp"><div class="gb"><div class="r"><span style="min-width:0">Margens</span><input id="mg" type="number" min="5" max="30" value="15" style="width:56px"><span style="min-width:0">mm</span></div></div><div class="gn">Página</div></div>
- <div class="grp"><div class="gb">
-  <label class="r"><input type="checkbox" id="fit" checked>Reduzir a fonte para caber na coluna</label>
-  <label class="r"><input type="checkbox" id="showkey" checked>Mostrar o tom no título</label></div><div class="gn">Ajustes</div></div>
-</div>
-<div class="rb" id="r3">
- <div class="grp"><div class="gb"><div class="r"><span style="min-width:0">Zoom</span><input type="range" id="zm" min="40" max="160" value="100" style="width:160px;padding:0"><b id="zv">100%</b></div></div><div class="gn">Zoom</div></div>
- <div class="grp"><div class="gb"><label class="r"><input type="checkbox" id="sed" checked>Mostrar o editor de texto</label></div><div class="gn">Mostrar</div></div>
-</div>
 </div>
 <div class="ws" id="ws">
  <div class="ed" id="ed">
@@ -98,11 +94,13 @@ const CH=/^[A-G][#b]?(maj|min|m|M|dim|aug|sus|add|º|°|\+|-|\d|\(|\)|#|b)*(\/[A
 const $=id=>document.getElementById(id);
 let blocks=[],semi=0,gotKey=false;
 const esc=t=>t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const capo=()=>+$('capo').value||0,shift=()=>semi-capo();
+for(let i=1;i<12;i++)$('capo').insertAdjacentHTML('beforeend',`<option value="${i}">${i}ª casa</option>`);
 function kp(){const m=$('okey').value.trim().match(/^([A-G][#b]?)(.*)$/);return m?{i:IDX[m[1]],s:m[2]}:null}
-function useFlat(){const v=$('acc').value;if(v!=='a')return v==='f';const k=kp();if(!k)return false;const t=((k.i+semi)%12+12)%12,mn=/^m(?!aj)/.test(k.s);return(mn?[2,7,0,5,10,3]:[5,10,3,8,1,6]).includes(t)}
+function useFlat(){const v=$('acc').value;if(v!=='a')return v==='f';const k=kp();if(!k)return false;const t=((k.i+shift())%12+12)%12,mn=/^m(?!aj)/.test(k.s);return(mn?[2,7,0,5,10,3]:[5,10,3,8,1,6]).includes(t)}
 const name=i=>(useFlat()?FL:SH)[((i%12)+12)%12];
 const tr=(c,s)=>s?c.replace(/(^|\/)([A-G][#b]?)/g,(m,p,n)=>p+name(IDX[n]+s)):c;
-const show=c=>c.v??(c.fx?c.o:tr(c.o,semi));
+const show=c=>c.v??(c.fx?c.o:tr(c.o,shift()));
 function pre(t,fields){
   t=t.replace(/\p{Cf}/gu,'').replace(/\p{Zs}/gu,' ').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').replace(/\r/g,'').replace(/\[([^\]]+)\]\(https?:[^)]*\)/g,'$1');
   const L=t.split('\n');let ti=-1;
@@ -118,41 +116,66 @@ function parse(txt){
   txt.split('\n').forEach(l=>{
     if(!l.trim()){flush();return}
     const sm=l.match(/^\s*\[([^\]]+)\]\s*(.*)$/);
-    if(sm){flush();cur.push({t:'sec',x:sm[1]});const r=sm[2];if(r.trim()){const c=chordLine(r);cur.push(c?{t:'ch',c}:{t:'ly',x:r.trim()})}return}
+    if(sm){flush();cur.push({t:'sec',x:sm[1]});const r=sm[2];
+      if(r.trim()){const c=chordLine(r);cur.push(c?{t:'ch',c,inl:1,pre:l.length-r.length}:{t:'ly',x:r.trim()})}return}
     const c=chordLine(l);cur.push(c?{t:'ch',c}:{t:'ly',x:l.replace(/\s+$/,'')});
   });flush();const m=[];
   for(let i=0;i<out.length;i++){if(out[i].length===1&&out[i][0].t==='sec'&&out[i+1])out[i+1]=[...out[i],...out[i+1]];else m.push(out[i])}
   return m}
-function units(){
+const lab=x=>{const s=$('lab').value;return s==='b'?`[${x}]`:s==='u'?x.toUpperCase():x};
+function resolve(it){let e=-1;it.forEach(c=>{c.p=Math.max(c.p,e+1);e=c.p+c.t.length});return it}
+function wrap(ch,x,W){
+  const segs=[];let s=0,lo=0;const end=c=>c.p+c.t.length,L=c=>Math.max(0,Math.min(c.p,s+W-c.t.length)-s);
+  const total=Math.max(x.length,...ch.map(end),0);
+  while(total-s>W){
+    let b;
+    if(x.length>s+W){const sp=x.lastIndexOf(' ',s+W);b=sp>s?sp:s+W}
+    else{const c=ch.find(c=>c.p>s&&end(c)>s+W);b=c?c.p:s+W}
+    segs.push({cs:ch.filter(c=>c.p>=lo&&c.p<b).map(c=>({...c,l:L(c)})),x:x.slice(s,b)});
+    lo=b;s=x[b]===' '?b+1:b}
+  segs.push({cs:ch.filter(c=>c.p>=lo).map(c=>({...c,l:L(c)})),x:x.slice(s)});
+  return segs}
+function rows(ch,x,W,hasLy){
+  const segs=W?wrap(ch,x,W):[{cs:ch.map(c=>({...c,l:c.p})),x}];
+  return segs.map(g=>(g.cs.length?'<div class="cl">'+g.cs.map(c=>c.lab?`<span class="lab" style="left:${c.l}ch">${esc(c.t)}</span>`:`<span contenteditable="plaintext-only" spellcheck="false" data-p="${c.d}" style="left:${c.l}ch">${esc(c.t)}</span>`).join('')+'</div>':'')+(hasLy&&g.x.length?`<div class="ly">${esc(g.x)}</div>`:'')).join('')}
+function units(W){
   const list=[];let maxc=0;const mx=n=>{if(n>maxc)maxc=n};
-  blocks.forEach((b,bi)=>{let pend='',first=true;
+  blocks.forEach((b,bi)=>{let pend='',first=true,cont=null;
     const push=h=>{list.push({h:pend+h,g:first&&list.length>0});first=false;pend=''};
     for(let li=0;li<b.length;li++){const l=b[li];
-      if(l.t==='sec'){pend+=`<div class="sec">${esc(l.x)}</div>`;mx(l.x.length)}
+      if(l.t==='sec'){const t=lab(l.x),nx=b[li+1];
+        if(nx&&nx.t==='ch'&&nx.inl){const base=t.length+1;cont=base-nx.pre;
+          const it=resolve([{p:0,t,lab:1},...nx.c.map((c,ci)=>({p:base+c.col,t:show(c),d:`${bi}.${li+1}.${ci}`}))]);
+          it.forEach(c=>mx(c.p+c.t.length));push(rows(it,'',W,false));li++;continue}
+        pend+=`<div class="sec">${esc(t)}</div>`;mx(t.length);cont=null}
       else if(l.t==='ch'){
-        let h='<div class="cl">'+l.c.map((c,ci)=>{const t=show(c);mx(c.col+t.length);return `<span contenteditable="plaintext-only" spellcheck="false" data-p="${bi}.${li}.${ci}" style="left:${c.col}ch">${esc(t)}</span>`}).join('')+'</div>';
-        const n=b[li+1];if(n&&n.t==='ly'){h+=`<div class="ly">${esc(n.x)}</div>`;mx(n.x.length);li++}
-        push(h)}
-      else{mx(l.x.length);push(`<div class="ly">${esc(l.x)}</div>`)}
+        const it=resolve(l.c.map((c,ci)=>({p:Math.max(0,c.col+(cont||0)),t:show(c),d:`${bi}.${li}.${ci}`})));
+        const n=b[li+1],ly=n&&n.t==='ly'?n.x:null;
+        it.forEach(c=>mx(c.p+c.t.length));if(ly!==null){mx(ly.length);li++;cont=null}
+        push(rows(it,ly||'',W,ly!==null))}
+      else{cont=null;mx(l.x.length);push(rows([],l.x,W,true))}
     }
     if(pend)push('')});
   return{list,maxc}}
 function paginate(){
-  const root=$('pages');root.style.zoom=1;root.innerHTML='';
-  const n=+$('ncol').value,mg=+$('mg').value||15,fsU=+$('fs').value||11,fam=`'${$('font').value}','Courier New',monospace`;
+  const root=$('pages');root.style.zoom=1;root.innerHTML='';root.classList.toggle('dv',$('dv').checked&&+$('ncol').value>1);
+  const n=+$('ncol').value,mg=+$('mg').value||15,fsU=+$('fs').value||11,mode=$('lw').value,fam=`'${$('font').value}','Courier New',monospace`;
   root.style.fontFamily=fam;root.style.setProperty('--cc',$('cc').value);
-  const{list,maxc}=units();
   const pr=document.createElement('span');pr.style.cssText=`position:absolute;visibility:hidden;white-space:pre;font:100px ${fam}`;pr.textContent='M'.repeat(40);document.body.appendChild(pr);
   const r=pr.getBoundingClientRect().width/4000;pr.remove();
+  const colPt=(210-2*mg-8*(n-1))/n*72/25.4*0.985;
   let fs=fsU;
-  if($('fit').checked&&maxc){const colMm=(210-2*mg-8*(n-1))/n,f=Math.floor(colMm*72/25.4/(maxc*r)*0.98*10)/10;if(f<fs)fs=f}
+  if(mode==='f'){const m=units(0).maxc;if(m){const f=Math.floor(colPt/(m*r)*10)/10;if(f<fs)fs=f}}
+  const{list}=units(mode==='w'?Math.max(8,Math.floor(colPt/(fs*r))):0);
   root.style.fontSize=fs+'pt';
-  const k=kp(),t=$('title').value.trim(),a=$('artist').value.trim();
-  const hd=(t||a)?`<div class="hd"><h2>${esc(t)}${$('showkey').checked&&k?` <small>Tom: ${esc(tr($('okey').value.trim(),semi))}</small>`:''}</h2><div class="art">${esc(a)}</div></div>`:'';
+  const k=kp(),t=$('title').value.trim(),a=$('artist').value.trim(),c=capo(),ttl=esc(t+(a?` (${a})`:''));
+  const parts=[];if($('showkey').checked&&k)parts.push(c?`Tom: ${tr($('okey').value.trim(),semi)} (com forma de ${tr($('okey').value.trim(),shift())})`:`Tom: ${tr($('okey').value.trim(),semi)}`);
+  if(c)parts.push(`Capotraste: ${c}ª casa`);
+  const hd=(t||a)?(c?`<div class="hd"><h2>${ttl}</h2><div class="capo">${esc(parts.join('   '))}</div></div>`:`<div class="hd"><h2>${ttl}${parts.length?` <small>${esc(parts[0])}</small>`:''}</h2></div>`):'';
   const mk=first=>{const pg=document.createElement('div');pg.className='pg';pg.style.padding=mg+'mm';
     if(first&&hd)pg.insertAdjacentHTML('beforeend',hd);
     const cs=document.createElement('div');cs.className='cols';const cols=[];
-    for(let i=0;i<n;i++){const c=document.createElement('div');c.className='col';cs.appendChild(c);cols.push(c)}
+    for(let i=0;i<n;i++){const d=document.createElement('div');d.className='col';cs.appendChild(d);cols.push(d)}
     pg.appendChild(cs);root.appendChild(pg);return{pg,cols}};
   let P=mk(true),ci=0;
   if(!list.length)P.pg.querySelector('.cols').innerHTML='<div class="hint">Cole a cifra no editor à esquerda para começar.</div>';
@@ -182,21 +205,20 @@ $('paste').onclick=()=>navigator.clipboard.readText().then(t=>{$('raw').value=t;
 $('pages').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('pages').addEventListener('focusout',e=>{
   const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
-  const[b,l,c]=p.split('.').map(Number),ch=blocks[b][l].c[c],v=e.target.textContent.trim(),auto=ch.fx?ch.o:tr(ch.o,semi);
+  const[b,l,c]=p.split('.').map(Number),ch=blocks[b][l].c[c],v=e.target.textContent.trim(),auto=ch.fx?ch.o:tr(ch.o,shift());
   if(v&&v!==auto&&v!==ch.v){ch.v=v;paginate()}else if(!v){ch.v=null;paginate()}});
 $('up').onclick=()=>{semi=(semi+1)%12;sync();paginate()};
 $('dn').onclick=()=>{semi=(semi+11)%12;sync();paginate()};
 $('tkey').onchange=()=>{const k=kp();if(k){semi=((+$('tkey').value-k.i)%12+12)%12;sync();paginate()}};
-$('okey').oninput=()=>{sync();paginate()};$('acc').oninput=()=>{sync();paginate()};
-['title','artist','font','fs','ncol','cc','mg','fit','showkey'].forEach(i=>$(i).oninput=paginate);
+['okey','acc','capo'].forEach(i=>$(i).oninput=()=>{sync();paginate()});
+['title','artist','font','fs','ncol','cc','mg','lw','lab','showkey','dv'].forEach(i=>$(i).oninput=paginate);
 $('font').onchange=()=>document.fonts.load(`12px "${$('font').value}"`).then(paginate);
 document.fonts.addEventListener('loadingdone',paginate);
 $('undo').onclick=()=>{blocks.forEach(b=>b.forEach(l=>l.c&&l.c.forEach(c=>c.v=null)));paginate()};
-$('clear').onclick=()=>{['raw','title','artist','okey'].forEach(i=>$(i).value='');blocks=[];semi=0;$('stat').textContent='';sync();paginate()};
+$('clear').onclick=()=>{['raw','title','artist','okey'].forEach(i=>$(i).value='');$('capo').value=0;blocks=[];semi=0;$('stat').textContent='';sync();paginate()};
 $('print').onclick=()=>window.print();
 $('zm').oninput=()=>{$('pages').style.zoom=$('zm').value/100;$('zv').textContent=$('zv2').textContent=$('zm').value+'%'};
 $('sed').onchange=()=>{$('ws').classList.toggle('ne',!$('sed').checked)};
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab,.rb').forEach(e=>e.classList.remove('on'));t.classList.add('on');$(t.dataset.r).classList.add('on')});
 sync();paginate();
 </script>
 </body>
