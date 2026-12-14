@@ -1,119 +1,116 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Chord Sheet Maker</title>
-<meta name="claude:search" content="A chord sheet maker for Cifra Club songs. Paste a song or link, transpose to any key, edit single chords, pick fonts and sizes, and print a clean A4 PDF. Similar to Cifra Club's print view.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Folha de Cifras</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inconsolata:wght@400;700&family=IBM+Plex+Mono:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
-:root{--bg:#f4f1ec;--panel:#fff;--ink:#1d1b19;--mut:#6f6a63;--line:#ddd7cd;--acc:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171513;--panel:#221f1c;--ink:#f1ece4;--mut:#a39c91;--line:#3a352f;--acc:#fb923c}}
-:root[data-theme="dark"]{--bg:#171513;--panel:#221f1c;--ink:#f1ece4;--mut:#a39c91;--line:#3a352f;--acc:#fb923c}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
-.app{display:grid;grid-template-columns:340px 1fr;gap:20px;padding:20px;max-width:1300px;margin:auto}
-aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
-h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
-label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
-input,select,textarea,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
-textarea{height:130px;font:12px/1.3 monospace;resize:vertical}
-button{cursor:pointer;width:auto;background:var(--acc);color:#fff;border:0;font-weight:600}button.g{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
-.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row button{flex:0 0 auto}
-.step{display:flex;align-items:center;gap:8px}.step b{min-width:38px;text-align:center}
-.step button{padding:6px 14px}
-.note{font-size:12px;color:var(--mut);margin-top:6px}
-.stage{overflow:auto;padding-bottom:30px}
-#sheet{--fs:11pt;--cc:#000;background:#fff;color:#000;width:210mm;min-height:297mm;margin:0 auto;padding:16mm 16mm;box-shadow:0 6px 30px rgba(0,0,0,.25);font-family:'Courier Prime','Courier New',monospace;font-size:var(--fs);line-height:1.25}
-#sheet h2{font:700 1.45em/1.2 inherit;margin:0 0 .15em;font-family:'Courier Prime',monospace;text-align:center}
-#sheet h2 small{font-size:.6em}.art{text-align:center;margin-bottom:1.1em;color:#444;font-size:.85em}
-#cols{column-gap:10mm}
-.blk{break-inside:avoid;margin-bottom:.9em}
-.cl{position:relative;height:1.25em;white-space:pre}
-.cl span{position:absolute;font-weight:700;color:var(--cc);cursor:text;outline:none;padding:0 1px;border-radius:2px}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:12px 'Segoe UI',Tahoma,Arial,sans-serif;color:#1e395b;background:#bfd1e8;overflow:hidden}
+.app{height:100vh;display:grid;grid-template-rows:30px 25px auto 1fr 24px}
+.tb{background:linear-gradient(#e6eefa,#c9daef);display:flex;align-items:center;justify-content:center;border-bottom:1px solid #9db6d6;color:#33557f;font-size:12px}
+.orb{position:absolute;left:5px;top:2px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 25%,#fff,#e6eefa 35%,#9fbbe0 75%,#6f95c9);border:2px solid #7d9bc7;z-index:5;box-shadow:0 1px 3px rgba(0,0,0,.45);display:grid;place-items:center;font:700 20px Cambria,serif;color:#2b579a}
+.tabs{display:flex;gap:2px;padding:3px 0 0 62px;background:linear-gradient(#cddff3,#bcd1ea);border-bottom:1px solid #8ba7cc}
+.tab{padding:2px 16px;border:1px solid transparent;border-bottom:0;border-radius:3px 3px 0 0;background:none;color:#15428b;font:inherit;cursor:pointer}
+.tab:hover{border-color:#c6d6ea}.tab.on{background:linear-gradient(#f6faff,#dde9f7);border-color:#8ba7cc;height:23px}
+.rb{display:none;height:98px;padding:4px 6px 0;background:linear-gradient(#eef4fc,#dce8f7 45%,#c8dbf1);border-bottom:1px solid #8ba7cc}
+.rb.on{display:flex}
+.grp{display:flex;flex-direction:column;border-right:1px solid #a8bfdc;padding:0 9px}
+.gb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.gn{text-align:center;color:#3e6aaa;font-size:11px;padding:2px 0 3px}
+.r{display:flex;align-items:center;gap:5px;white-space:nowrap}.r>span{min-width:76px}
+.r.h{gap:6px}
+input,select{font:12px 'Segoe UI',Tahoma,sans-serif;height:22px;border:1px solid #9fb5d3;background:#fff;color:#1e395b;padding:0 4px}
+input[type=color]{padding:0;width:40px}input[type=checkbox]{height:auto}
+.btn{height:22px;padding:0 9px;border:1px solid #9fb5d3;border-radius:3px;background:linear-gradient(#fbfdff,#dbe8f8 50%,#c6d9ef 50%,#dce9f8);color:#1e395b;font:inherit;cursor:pointer}
+.btn:hover{border-color:#e0a030;background:linear-gradient(#fffbea,#ffeaaa 50%,#ffd868 50%,#ffeaa8)}
+.big{width:84px;height:68px;white-space:normal;line-height:1.25;font-size:11.5px}
+.ws{display:grid;grid-template-columns:minmax(300px,40%) 1fr;min-height:0}
+.ws.ne{grid-template-columns:1fr}.ws.ne .ed{display:none}
+.ed{display:flex;flex-direction:column;min-height:0;background:#dbe6f5;border-right:1px solid #7f9bc2}
+.ed h3{margin:0;padding:5px 10px;font-size:12px;font-weight:600;background:linear-gradient(#e9f1fb,#c9dbf1);border-bottom:1px solid #9db6d6;display:flex;justify-content:space-between;align-items:center}
+#raw{flex:1;margin:10px 10px 4px;padding:12px 14px;border:1px solid #7f9bc2;border-radius:2px;background:#fff;color:#111;resize:none;white-space:pre;overflow:auto;font:13px/1.4 'JetBrains Mono',Consolas,'Courier New',monospace;box-shadow:inset 0 1px 4px rgba(0,0,0,.18);outline:none}
+#raw:focus{border-color:#e0a030}
+.ed .note{padding:2px 12px 8px;color:#4b6a93;font-size:11px}#stat{font-weight:600}
+.doc{overflow:auto;padding:20px 0 30px;background:linear-gradient(#8fa6c6,#a7bad4)}
+.pg{width:210mm;height:297mm;margin:0 auto 18px;background:#fff;color:#000;box-shadow:0 0 7px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+.hd{text-align:center;margin-bottom:1.1em}.hd h2{margin:0;font-size:1.45em}.hd small{font-size:.55em}.art{font-size:.85em;color:#444}
+.cols{flex:1;min-height:0;display:flex;gap:8mm}.col{flex:1;min-width:0;overflow:hidden}
+.u{break-inside:avoid}.u.g{margin-top:.9em}.col>.u:first-child{margin-top:0}
+.sec{font-weight:700;text-transform:uppercase}
+.cl{position:relative;height:1.25em;white-space:pre}.ly{white-space:pre;height:1.25em}
+.cl span{position:absolute;font-weight:700;color:var(--cc);outline:none;cursor:text;padding:0 1px}
 .cl span:hover,.cl span:focus{background:#fde68a}
-.ly{white-space:pre}.sec{font-weight:700;text-transform:uppercase;margin-bottom:.2em}
-@media (max-width:900px){.app{grid-template-columns:1fr}aside{position:static;max-height:none}.stage{overflow-x:auto}}
+.hint{margin:auto;color:#8a97aa;font:14px 'Segoe UI',sans-serif;text-align:center;padding:0 30mm}
+.sb{display:flex;align-items:center;gap:22px;padding:0 12px;background:linear-gradient(#dde8f7,#bfd3ed);border-top:1px solid #8ba7cc;font-size:11.5px}.sb .sp{flex:1}
+.sb input{width:130px;height:14px;padding:0}
 @page{size:A4;margin:0}
-@media print{body{background:#fff}aside{display:none}.app{display:block;padding:0}.stage{overflow:visible;padding:0}#sheet{box-shadow:none;margin:0;width:100%}.cl span:hover{background:none}}
+@media print{body{overflow:visible;background:#fff}.app{display:block;height:auto}.tb,.tabs,.rb,.ed,.sb,.hint,.orb{display:none!important}.ws{display:block}.doc{overflow:visible;padding:0;background:#fff}#pages{zoom:1!important}.pg{margin:0;box-shadow:none;height:296.5mm;break-after:page}.pg:last-child{break-after:auto}.cl span:hover{background:none}}
 </style>
 </head>
 <body>
 <div class="app">
-<aside>
-  <h1>🎸 Chord Sheet Maker</h1>
-  <p class="sub">Cifra Club → clean A4 sheet</p>
-
-  <label>Cifra Club link</label>
-  <div class="row"><input id="url" placeholder="https://www.cifraclub.com.br/artist/song/"><button id="load">Load</button></div>
-  <div class="note" id="msg">Free public proxies are unreliable. If loading fails, paste the text below, or set your own proxy (below).</div>
-  <details style="margin-top:6px"><summary class="note" style="cursor:pointer">Your own proxy (optional, most reliable)</summary>
-  <input id="proxy" placeholder="https://your-worker.workers.dev/" style="margin-top:6px"></details>
-
-  <label>Or paste chords + lyrics</label>
-  <textarea id="raw"></textarea>
-  <div class="row" style="margin-top:6px"><button id="parse">Build sheet</button><button class="g" id="reset">Reset chord edits</button></div>
-  <div class="note" id="stat"></div>
-
-  <label>Title / Artist</label>
-  <div class="row"><input id="title" value="Mande Um Sinal"><input id="artist" value="Marina Sena"></div>
-
-  <label>Key (original → target)</label>
-  <div class="row"><input id="okey" value="D" style="max-width:70px"><select id="tkey"></select></div>
-  <label>Transpose</label>
-  <div class="step"><button class="g" id="dn">−</button><b id="st">0</b><button class="g" id="up">+</button>
-    <select id="acc" style="flex:1"><option value="a">Auto ♯/♭</option><option value="s">Sharps ♯</option><option value="f">Flats ♭</option></select></div>
-
-  <label>Font</label>
-  <select id="font"><option>Courier Prime</option><option>Courier New</option><option>Inconsolata</option><option>IBM Plex Mono</option><option>JetBrains Mono</option><option>Space Mono</option></select>
-  <div class="row"><div><label>Size (pt)</label><input id="fs" type="number" min="7" max="22" step=".5" value="11"></div>
-  <div><label>Columns</label><select id="ncol"><option>1</option><option>2</option></select></div>
-  <div><label>Chord color</label><input id="cc" type="color" value="#000000" style="padding:2px;height:34px"></div></div>
-  <div class="row"><label style="margin:12px 0 0"><input type="checkbox" id="showkey" checked style="width:auto"> Show key in title</label></div>
-
-  <div class="note" style="margin-top:14px"><b>Edit a chord:</b> click it on the sheet, type, press Enter.<br><b>Save as PDF:</b> use Export → PDF on this page. If you saved this file, press Ctrl/Cmd+P and pick A4, margins “None”.</div>
-</aside>
-<div class="stage"><div id="sheet"></div></div>
+<div class="tb"><div class="orb">C</div><span id="tt">Folha de Cifras</span></div>
+<div class="tabs"><button class="tab on" data-r="r1">Início</button><button class="tab" data-r="r2">Layout</button><button class="tab" data-r="r3">Exibição</button></div>
+<div>
+<div class="rb on" id="r1">
+ <div class="grp"><div class="gb">
+  <div class="r"><span>Título</span><input id="title" style="width:170px"></div>
+  <div class="r"><span>Artista</span><input id="artist" style="width:170px"></div></div><div class="gn">Música</div></div>
+ <div class="grp"><div class="gb">
+  <div class="r"><span>Tom original</span><input id="okey" style="width:62px" placeholder="Ex.: Dm"></div>
+  <div class="r"><span>Tom desejado</span><select id="tkey" style="width:62px"></select></div>
+  <div class="r h"><span>Transpor</span><button class="btn" id="dn">−</button><b id="st" style="min-width:26px;text-align:center">0</b><button class="btn" id="up">+</button></div></div><div class="gn">Tom</div></div>
+ <div class="grp"><div class="gb">
+  <div class="r"><select id="font" style="width:150px"><option>Courier Prime</option><option>Courier New</option><option>Inconsolata</option><option>IBM Plex Mono</option><option>JetBrains Mono</option><option>Space Mono</option></select></div>
+  <div class="r"><span style="min-width:56px">Tamanho</span><input id="fs" type="number" min="6" max="22" step=".5" value="11" style="width:56px"><span style="min-width:0">pt</span></div>
+  <div class="r"><span style="min-width:56px">Acordes</span><input id="cc" type="color" value="#000000"><select id="acc" style="width:92px"><option value="a">Notação auto</option><option value="s">Sustenidos ♯</option><option value="f">Bemóis ♭</option></select></div></div><div class="gn">Fonte</div></div>
+ <div class="grp"><div class="gb"><div class="r">
+  <button class="btn big" id="print">Imprimir / Salvar PDF</button><button class="btn big" id="undo">Desfazer edições de acordes</button><button class="btn big" id="clear">Limpar tudo</button></div></div><div class="gn">Documento</div></div>
+</div>
+<div class="rb" id="r2">
+ <div class="grp"><div class="gb"><div class="r"><span style="min-width:0">Número de colunas</span><select id="ncol"><option>1</option><option>2</option></select></div></div><div class="gn">Colunas</div></div>
+ <div class="grp"><div class="gb"><div class="r"><span style="min-width:0">Margens</span><input id="mg" type="number" min="5" max="30" value="15" style="width:56px"><span style="min-width:0">mm</span></div></div><div class="gn">Página</div></div>
+ <div class="grp"><div class="gb">
+  <label class="r"><input type="checkbox" id="fit" checked>Reduzir a fonte para caber na coluna</label>
+  <label class="r"><input type="checkbox" id="showkey" checked>Mostrar o tom no título</label></div><div class="gn">Ajustes</div></div>
+</div>
+<div class="rb" id="r3">
+ <div class="grp"><div class="gb"><div class="r"><span style="min-width:0">Zoom</span><input type="range" id="zm" min="40" max="160" value="100" style="width:160px;padding:0"><b id="zv">100%</b></div></div><div class="gn">Zoom</div></div>
+ <div class="grp"><div class="gb"><label class="r"><input type="checkbox" id="sed" checked>Mostrar o editor de texto</label></div><div class="gn">Mostrar</div></div>
+</div>
+</div>
+<div class="ws" id="ws">
+ <div class="ed" id="ed">
+  <h3>Texto da cifra <span><button class="btn" id="paste">Colar</button></span></h3>
+  <textarea id="raw" wrap="off" spellcheck="false" placeholder="Cole aqui a cifra copiada do Cifra Club (acordes e letra).&#10;&#10;A folha ao lado é montada automaticamente."></textarea>
+  <div class="note"><span id="stat"></span><br>Para gerar o PDF: Imprimir / Salvar PDF, destino &quot;Salvar como PDF&quot;, papel A4, margens &quot;Nenhuma&quot;. Para editar um acorde, clique nele na folha, digite e tecle Enter.</div>
+ </div>
+ <div class="doc"><div id="pages"></div></div>
+</div>
+<div class="sb"><span id="sp">Página 1 de 1</span><span id="sf"></span><span class="sp"></span><span>Zoom <b id="zv2">100%</b></span></div>
 </div>
 <script>
 const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const IDX={};SH.forEach((n,i)=>IDX[n]=i);FL.forEach((n,i)=>IDX[n]=i);
-const CH=/^[A-G][#b]?(maj|min|m|M|dim|aug|sus|add|º|°|\+|-|\d|\(|\)|#|b)*(\/[A-G][#b]?)?$/;
+const CH=/^[A-G][#b]?(maj|min|m|M|dim|aug|sus|add|º|°|\+|-|\d|\(|\)|#|b)*(\/[A-G][#b]?)?$/,FX=/^([()|]+|x\d+)$/i;
 const $=id=>document.getElementById(id);
-let blocks=[],semi=0;
-$('raw').value=`D7M
-Mande um sinal
-Am7             G7M
-Alguma vez me telefone
-Gm7                    D7M
-Mande uma carta ou apareça no jornal
-Am7                 G7M
-Pra eu pelo menos ler seu nome
-
-D7M      Am7                  G7M
-Me ignorar é fácil, eu quero ver
-     Gm7             D7M
-Me olhar e não me querer
-       Am7            G7M
-Eu quero, ah, eu quero ver
-              Gm7
-Hum, eu quero você`;
-$('tkey').innerHTML=SH.map((n,i)=>`<option value="${i}">${FL[i]===n?n:n+' / '+FL[i]}</option>`).join('');
-
-function useFlat(){const v=$('acc').value;if(v!=='a')return v==='f';const k=kp();if(!k)return false;const t=((k.i+semi)%12+12)%12,mn=/^m(?!aj)/.test(k.s);return (mn?[2,7,0,5,10,3]:[5,10,3,8,1,6]).includes(t)}
-function name(i){return (useFlat()?FL:SH)[((i%12)+12)%12]}
-function tr(c,s){if(!s)return c;return c.replace(/(^|\/)([A-G][#b]?)/g,(m,p,n)=>p+name(IDX[n]+s))}
+let blocks=[],semi=0,gotKey=false;
+const esc=t=>t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
 function kp(){const m=$('okey').value.trim().match(/^([A-G][#b]?)(.*)$/);return m?{i:IDX[m[1]],s:m[2]}:null}
-let gotKey=false;
-function pre(t){
+function useFlat(){const v=$('acc').value;if(v!=='a')return v==='f';const k=kp();if(!k)return false;const t=((k.i+semi)%12+12)%12,mn=/^m(?!aj)/.test(k.s);return(mn?[2,7,0,5,10,3]:[5,10,3,8,1,6]).includes(t)}
+const name=i=>(useFlat()?FL:SH)[((i%12)+12)%12];
+const tr=(c,s)=>s?c.replace(/(^|\/)([A-G][#b]?)/g,(m,p,n)=>p+name(IDX[n]+s)):c;
+const show=c=>c.v??(c.fx?c.o:tr(c.o,semi));
+function pre(t,fields){
   t=t.replace(/\p{Cf}/gu,'').replace(/\p{Zs}/gu,' ').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').replace(/\r/g,'').replace(/\[([^\]]+)\]\(https?:[^)]*\)/g,'$1');
   const L=t.split('\n');let ti=-1;
   for(let i=0;i<Math.min(L.length,8);i++)if(/^\s*(tom|key)\s*:/i.test(L[i])){ti=i;break}
   if(ti>=0){const q=L[ti].split(':')[1].trim().match(/^[A-G][#b]?m?/);if(q){$('okey').value=q[0];gotKey=true}
     const h=[];for(let i=0;i<ti;i++)if(L[i].trim()){h.push(L[i].trim());L[i]=''}
-    L[ti]='';if(h[0])$('title').value=h[0];if(h[1])$('artist').value=h[1]}
+    L[ti]='';if(fields){if(h[0])$('title').value=h[0];if(h[1])$('artist').value=h[1]}}
   return L.join('\n')}
-const FX=/^([()|]+|x\d+)$/i;
 function chordLine(s){const tk=[...s.matchAll(/\S+/g)],real=tk.filter(m=>!FX.test(m[0]));
   return tk.length&&real.length&&real.every(m=>CH.test(m[0]))?tk.map(m=>({col:m.index,o:m[0],v:null,fx:FX.test(m[0])})):null}
 function parse(txt){
@@ -121,70 +118,86 @@ function parse(txt){
   txt.split('\n').forEach(l=>{
     if(!l.trim()){flush();return}
     const sm=l.match(/^\s*\[([^\]]+)\]\s*(.*)$/);
-    if(sm){flush();cur.push({t:'sec',x:sm[1]});const r=sm[2];
-      if(r.trim()){const c=chordLine(r);cur.push(c?{t:'ch',c}:{t:'ly',x:r.trim()})}return}
+    if(sm){flush();cur.push({t:'sec',x:sm[1]});const r=sm[2];if(r.trim()){const c=chordLine(r);cur.push(c?{t:'ch',c}:{t:'ly',x:r.trim()})}return}
     const c=chordLine(l);cur.push(c?{t:'ch',c}:{t:'ly',x:l.replace(/\s+$/,'')});
-  });
-  flush();const m=[];
+  });flush();const m=[];
   for(let i=0;i<out.length;i++){if(out[i].length===1&&out[i][0].t==='sec'&&out[i+1])out[i+1]=[...out[i],...out[i+1]];else m.push(out[i])}
-  return m;
+  return m}
+function units(){
+  const list=[];let maxc=0;const mx=n=>{if(n>maxc)maxc=n};
+  blocks.forEach((b,bi)=>{let pend='',first=true;
+    const push=h=>{list.push({h:pend+h,g:first&&list.length>0});first=false;pend=''};
+    for(let li=0;li<b.length;li++){const l=b[li];
+      if(l.t==='sec'){pend+=`<div class="sec">${esc(l.x)}</div>`;mx(l.x.length)}
+      else if(l.t==='ch'){
+        let h='<div class="cl">'+l.c.map((c,ci)=>{const t=show(c);mx(c.col+t.length);return `<span contenteditable="plaintext-only" spellcheck="false" data-p="${bi}.${li}.${ci}" style="left:${c.col}ch">${esc(t)}</span>`}).join('')+'</div>';
+        const n=b[li+1];if(n&&n.t==='ly'){h+=`<div class="ly">${esc(n.x)}</div>`;mx(n.x.length);li++}
+        push(h)}
+      else{mx(l.x.length);push(`<div class="ly">${esc(l.x)}</div>`)}
+    }
+    if(pend)push('')});
+  return{list,maxc}}
+function paginate(){
+  const root=$('pages');root.style.zoom=1;root.innerHTML='';
+  const n=+$('ncol').value,mg=+$('mg').value||15,fsU=+$('fs').value||11,fam=`'${$('font').value}','Courier New',monospace`;
+  root.style.fontFamily=fam;root.style.setProperty('--cc',$('cc').value);
+  const{list,maxc}=units();
+  const pr=document.createElement('span');pr.style.cssText=`position:absolute;visibility:hidden;white-space:pre;font:100px ${fam}`;pr.textContent='M'.repeat(40);document.body.appendChild(pr);
+  const r=pr.getBoundingClientRect().width/4000;pr.remove();
+  let fs=fsU;
+  if($('fit').checked&&maxc){const colMm=(210-2*mg-8*(n-1))/n,f=Math.floor(colMm*72/25.4/(maxc*r)*0.98*10)/10;if(f<fs)fs=f}
+  root.style.fontSize=fs+'pt';
+  const k=kp(),t=$('title').value.trim(),a=$('artist').value.trim();
+  const hd=(t||a)?`<div class="hd"><h2>${esc(t)}${$('showkey').checked&&k?` <small>Tom: ${esc(tr($('okey').value.trim(),semi))}</small>`:''}</h2><div class="art">${esc(a)}</div></div>`:'';
+  const mk=first=>{const pg=document.createElement('div');pg.className='pg';pg.style.padding=mg+'mm';
+    if(first&&hd)pg.insertAdjacentHTML('beforeend',hd);
+    const cs=document.createElement('div');cs.className='cols';const cols=[];
+    for(let i=0;i<n;i++){const c=document.createElement('div');c.className='col';cs.appendChild(c);cols.push(c)}
+    pg.appendChild(cs);root.appendChild(pg);return{pg,cols}};
+  let P=mk(true),ci=0;
+  if(!list.length)P.pg.querySelector('.cols').innerHTML='<div class="hint">Cole a cifra no editor à esquerda para começar.</div>';
+  for(const u of list){
+    const el=document.createElement('div');el.className='u'+(u.g?' g':'');el.innerHTML=u.h;
+    for(;;){const col=P.cols[ci];col.appendChild(el);
+      if(col.scrollHeight>col.clientHeight+1&&col.children.length>1){col.removeChild(el);ci++;if(ci>=n){P=mk(false);ci=0}}else break}
+  }
+  root.style.zoom=$('zm').value/100;
+  $('sp').textContent=`Página 1 de ${root.children.length}`;
+  $('sf').textContent=list.length?`Fonte em uso: ${fs} pt`+(fs<fsU?' (reduzida para caber)':''):'';
 }
-function render(){
-  const s=$('sheet');s.style.setProperty('--fs',$('fs').value+'pt');s.style.setProperty('--cc',$('cc').value);
-  s.style.fontFamily=`'${$('font').value}','Courier New',monospace`;
-  const k=$('showkey').checked&&kp()?` <small>Tom: ${tr($('okey').value,semi)}</small>`:'';
-  let h=`<h2>${esc($('title').value)}${k}</h2><div class="art">${esc($('artist').value)}</div>`;
-  h+=`<div id="cols" style="column-count:${$('ncol').value}">`;
-  blocks.forEach((b,bi)=>{h+='<div class="blk">';b.forEach((l,li)=>{
-    if(l.t==='sec')h+=`<div class="sec">${esc(l.x)}</div>`;
-    else if(l.t==='ly')h+=`<div class="ly">${esc(l.x)}</div>`;
-    else h+='<div class="cl">'+l.c.map((c,ci)=>`<span contenteditable="plaintext-only" spellcheck="false" data-p="${bi}.${li}.${ci}" style="left:${c.col}ch">${esc(c.v??(c.fx?c.o:tr(c.o,semi)))}</span>`).join('')+'</div>';
-  });h+='</div>'});
-  s.innerHTML=h+'</div>';
-  $('st').textContent=(semi>0?'+':'')+semi;
+function sync(){const k=kp();$('tkey').innerHTML=[...Array(12)].map((_,i)=>`<option value="${i}">${name(i)}${k?k.s:''}</option>`).join('');if(k)$('tkey').value=((k.i+semi)%12+12)%12;$('st').textContent=(semi>0?'+':'')+semi}
+function build(reset){
+  gotKey=false;if(reset)semi=0;
+  blocks=parse(pre($('raw').value,reset));
+  if(reset&&!gotKey)$('okey').value='';
+  if(!gotKey&&!kp())for(const b of blocks)for(const l of b)if(l.t==='ch'&&!kp()){const c=l.c.find(x=>!x.fx);if(c)$('okey').value=c.o.match(/^[A-G][#b]?/)[0]}
+  sync();paginate();
+  const n=blocks.flat().filter(l=>l.t==='ch').reduce((a,l)=>a+l.c.filter(c=>!c.fx).length,0),raw=$('raw').value.trim();
+  $('stat').textContent=n?`${n} acordes detectados.`:raw?'Nenhum acorde encontrado. Caracteres estranhos no texto: '+([...new Set(raw.match(/[^\x00-\x7F]/g)||[])].filter(c=>!/[\u00C0-\u00FF]/.test(c)).slice(0,8).map(c=>'U+'+c.codePointAt(0).toString(16).toUpperCase()).join(' ')||'nenhum'):'';
 }
-function esc(t){return t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
-function build(){gotKey=false;blocks=parse(pre($('raw').value));semi=0;
-  if(!gotKey){for(const b of blocks)for(const l of b)if(l.t==='ch'&&!gotKey){const c=l.c.find(x=>!x.fx);if(c){$('okey').value=c.o.match(/^[A-G][#b]?/)[0];gotKey=true}}}
-  sync();render();const n=blocks.flat().filter(l=>l.t==='ch').reduce((a,l)=>a+l.c.filter(c=>!c.fx).length,0);$('stat').textContent=n?`✓ ${n} chords detected`:'⚠ No chords detected. Odd characters in paste: '+([...new Set($('raw').value.match(/[^\x00-\x7F]/g)||[])].filter(c=>!/[\u00C0-\u00FF]/.test(c)).slice(0,8).map(c=>'U+'+c.codePointAt(0).toString(16).toUpperCase()).join(' ')||'none')}
-function sync(){const k=kp();$('tkey').innerHTML=[...Array(12)].map((_,i)=>`<option value="${i}">${name(i)}${k?k.s:''}</option>`).join('');if(k)$('tkey').value=((k.i+semi)%12+12)%12}
-$('sheet').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
-$('sheet').addEventListener('focusout',e=>{
+let tm;
+$('raw').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>build(false),350)});
+$('raw').addEventListener('paste',()=>setTimeout(()=>{clearTimeout(tm);build(true)},0));
+$('paste').onclick=()=>navigator.clipboard.readText().then(t=>{$('raw').value=t;build(true)}).catch(()=>{$('raw').focus();$('stat').textContent='Use Ctrl+V dentro do editor.'});
+$('pages').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('pages').addEventListener('focusout',e=>{
   const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
-  const [b,l,c]=p.split('.').map(Number),ch=blocks[b][l].c[c],v=e.target.textContent.trim();
-  const auto=ch.fx?ch.o:tr(ch.o,semi);
-  if(v&&v!==auto&&v!==ch.v){ch.v=v;render()}else if(!v){ch.v=null;render()}
-});
-$('parse').onclick=build;let tm;$('raw').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(build,350)});
-$('reset').onclick=()=>{blocks.forEach(b=>b.forEach(l=>l.c&&l.c.forEach(c=>c.v=null)));render()};
-$('up').onclick=()=>{semi=(semi+1)%12;sync();render()};
-$('dn').onclick=()=>{semi=(semi+11)%12;sync();render()};
-$('tkey').onchange=()=>{const k=kp();if(k){semi=((+$('tkey').value-k.i)%12+12)%12;render()}};
-['okey','acc'].forEach(i=>$(i).oninput=()=>{sync();render()});
-['title','artist','font','fs','ncol','cc','showkey'].forEach(i=>$(i).oninput=render);
-$('load').onclick=async()=>{
-  const u=$('url').value.trim(),m=$('msg');
-  if(!/cifraclub\./.test(u)){m.textContent='Paste a cifraclub.com or cifraclub.com.br link.';return}
-  m.textContent='Loading…';
-  try{
-    const e=encodeURIComponent(u),px=$('proxy').value.trim();
-    try{localStorage.setItem('px',px)}catch(_){}
-    const tries=[];if(px)tries.push(px+(px.includes('?')?'&':'?')+'url='+e);
-    tries.push('https://corsproxy.io/?'+e,'https://api.codetabs.com/v1/proxy?quest='+u,'https://api.allorigins.win/raw?url='+e,'https://thingproxy.freeboard.io/fetch/'+u);
-    let html='';
-    for(const t of tries){try{const r=await fetch(t);const x=await r.text();if(r.ok&&/<pre/i.test(x)){html=x;break}}catch(_){}}
-    if(!html)throw 0;
-    const d=new DOMParser().parseFromString(html,'text/html');
-    const pre=d.querySelector('pre');if(!pre)throw 0;
-    $('raw').value=pre.textContent;
-    const t=d.querySelector('h1'),a=d.querySelector('h2 a,.t3 a'),k=d.querySelector('#cifra_tom a,#cifra_tom');
-    if(t)$('title').value=t.textContent.trim();if(a)$('artist').value=a.textContent.trim();
-    if(k){const q=k.textContent.trim().match(/[A-G][#b]?/);if(q)$('okey').value=q[0]}
-    build();m.textContent='Loaded ✓';
-  }catch(e){m.textContent='Could not load: the public proxies failed or were blocked. Copy the chords from Cifra Club and paste them above, or set your own proxy.'}
-};
-try{$('proxy').value=localStorage.getItem('px')||''}catch(_){}
-build();
+  const[b,l,c]=p.split('.').map(Number),ch=blocks[b][l].c[c],v=e.target.textContent.trim(),auto=ch.fx?ch.o:tr(ch.o,semi);
+  if(v&&v!==auto&&v!==ch.v){ch.v=v;paginate()}else if(!v){ch.v=null;paginate()}});
+$('up').onclick=()=>{semi=(semi+1)%12;sync();paginate()};
+$('dn').onclick=()=>{semi=(semi+11)%12;sync();paginate()};
+$('tkey').onchange=()=>{const k=kp();if(k){semi=((+$('tkey').value-k.i)%12+12)%12;sync();paginate()}};
+$('okey').oninput=()=>{sync();paginate()};$('acc').oninput=()=>{sync();paginate()};
+['title','artist','font','fs','ncol','cc','mg','fit','showkey'].forEach(i=>$(i).oninput=paginate);
+$('font').onchange=()=>document.fonts.load(`12px "${$('font').value}"`).then(paginate);
+document.fonts.addEventListener('loadingdone',paginate);
+$('undo').onclick=()=>{blocks.forEach(b=>b.forEach(l=>l.c&&l.c.forEach(c=>c.v=null)));paginate()};
+$('clear').onclick=()=>{['raw','title','artist','okey'].forEach(i=>$(i).value='');blocks=[];semi=0;$('stat').textContent='';sync();paginate()};
+$('print').onclick=()=>window.print();
+$('zm').oninput=()=>{$('pages').style.zoom=$('zm').value/100;$('zv').textContent=$('zv2').textContent=$('zm').value+'%'};
+$('sed').onchange=()=>{$('ws').classList.toggle('ne',!$('sed').checked)};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab,.rb').forEach(e=>e.classList.remove('on'));t.classList.add('on');$(t.dataset.r).classList.add('on')});
+sync();paginate();
 </script>
 </body>
 </html>
