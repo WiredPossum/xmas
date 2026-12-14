@@ -101,48 +101,63 @@ $('tkey').innerHTML=SH.map((n,i)=>`<option value="${i}">${FL[i]===n?n:n+' / '+FL
 
 function name(i){return ($('acc').value==='s'?SH:FL)[((i%12)+12)%12]}
 function tr(c,s){return c.replace(/(^|\/)([A-G][#b]?)/g,(m,p,n)=>p+name(IDX[n]+s))}
+function kp(){const m=$('okey').value.trim().match(/^([A-G][#b]?)(.*)$/);return m?{i:IDX[m[1]],s:m[2]}:null}
+let gotKey=false;
+function pre(t){
+  t=t.replace(/\r/g,'').replace(/\[([^\]]+)\]\(https?:[^)]*\)/g,'$1');
+  const L=t.split('\n');let ti=-1;
+  for(let i=0;i<Math.min(L.length,8);i++)if(/^\s*(tom|key)\s*:/i.test(L[i])){ti=i;break}
+  if(ti>=0){const q=L[ti].split(':')[1].trim().match(/^[A-G][#b]?m?/);if(q){$('okey').value=q[0];gotKey=true}
+    const h=[];for(let i=0;i<ti;i++)if(L[i].trim()){h.push(L[i].trim());L[i]=''}
+    L[ti]='';if(h[0])$('title').value=h[0];if(h[1])$('artist').value=h[1]}
+  return L.join('\n')}
+const FX=/^([()|]+|x\d+)$/i;
+function chordLine(s){const tk=[...s.matchAll(/\S+/g)],real=tk.filter(m=>!FX.test(m[0]));
+  return tk.length&&real.length&&real.every(m=>CH.test(m[0]))?tk.map(m=>({col:m.index,o:m[0],v:null,fx:FX.test(m[0])})):null}
 function parse(txt){
-  const out=[];let cur=[],pend=null;
-  const flush=()=>{if(cur.length)out.push(cur);cur=[]};
-  txt.replace(/\r/g,'').split('\n').forEach(l=>{
-    const toks=[...l.matchAll(/\S+/g)];
+  const out=[];let cur=[];const flush=()=>{if(cur.length)out.push(cur);cur=[]};
+  txt.split('\n').forEach(l=>{
     if(!l.trim()){flush();return}
-    if(/^\s*\[.*\]\s*$/.test(l)){flush();cur.push({t:'sec',x:l.trim().replace(/[\[\]]/g,'')});return}
-    if(toks.length&&toks.every(m=>CH.test(m[0]))){
-      cur.push({t:'ch',c:toks.map(m=>({col:m.index,o:m[0],v:null}))});
-    } else cur.push({t:'ly',x:l.replace(/\s+$/,'')});
+    const sm=l.match(/^\s*\[([^\]]+)\]\s*(.*)$/);
+    if(sm){flush();cur.push({t:'sec',x:sm[1]});const r=sm[2];
+      if(r.trim()){const c=chordLine(r);cur.push(c?{t:'ch',c}:{t:'ly',x:r.trim()})}return}
+    const c=chordLine(l);cur.push(c?{t:'ch',c}:{t:'ly',x:l.replace(/\s+$/,'')});
   });
-  flush();return out;
+  flush();const m=[];
+  for(let i=0;i<out.length;i++){if(out[i].length===1&&out[i][0].t==='sec'&&out[i+1])out[i+1]=[...out[i],...out[i+1]];else m.push(out[i])}
+  return m;
 }
 function render(){
   const s=$('sheet');s.style.setProperty('--fs',$('fs').value+'pt');s.style.setProperty('--cc',$('cc').value);
   s.style.fontFamily=`'${$('font').value}','Courier New',monospace`;
-  const k=$('showkey').checked&&IDX[$('okey').value]!==undefined?` <small>Tom: ${tr($('okey').value,semi)}</small>`:'';
+  const k=$('showkey').checked&&kp()?` <small>Tom: ${tr($('okey').value,semi)}</small>`:'';
   let h=`<h2>${esc($('title').value)}${k}</h2><div class="art">${esc($('artist').value)}</div>`;
   h+=`<div id="cols" style="column-count:${$('ncol').value}">`;
   blocks.forEach((b,bi)=>{h+='<div class="blk">';b.forEach((l,li)=>{
     if(l.t==='sec')h+=`<div class="sec">${esc(l.x)}</div>`;
     else if(l.t==='ly')h+=`<div class="ly">${esc(l.x)}</div>`;
-    else h+='<div class="cl">'+l.c.map((c,ci)=>`<span contenteditable="plaintext-only" spellcheck="false" data-p="${bi}.${li}.${ci}" style="left:${c.col}ch">${esc(c.v??tr(c.o,semi))}</span>`).join('')+'</div>';
+    else h+='<div class="cl">'+l.c.map((c,ci)=>`<span contenteditable="plaintext-only" spellcheck="false" data-p="${bi}.${li}.${ci}" style="left:${c.col}ch">${esc(c.v??(c.fx?c.o:tr(c.o,semi)))}</span>`).join('')+'</div>';
   });h+='</div>'});
   s.innerHTML=h+'</div>';
   $('st').textContent=(semi>0?'+':'')+semi;
 }
 function esc(t){return t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
-function build(){blocks=parse($('raw').value);semi=0;sync();render()}
-function sync(){const o=IDX[$('okey').value];if(o!==undefined)$('tkey').value=((o+semi)%12+12)%12}
+function build(){gotKey=false;blocks=parse(pre($('raw').value));semi=0;
+  if(!gotKey){for(const b of blocks)for(const l of b)if(l.t==='ch'&&!gotKey){const c=l.c.find(x=>!x.fx);if(c){$('okey').value=c.o.match(/^[A-G][#b]?/)[0];gotKey=true}}}
+  sync();render()}
+function sync(){const k=kp();$('tkey').innerHTML=[...Array(12)].map((_,i)=>`<option value="${i}">${name(i)}${k?k.s:''}</option>`).join('');if(k)$('tkey').value=((k.i+semi)%12+12)%12}
 $('sheet').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('sheet').addEventListener('focusout',e=>{
   const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
   const [b,l,c]=p.split('.').map(Number),ch=blocks[b][l].c[c],v=e.target.textContent.trim();
-  const auto=tr(ch.o,semi);
+  const auto=ch.fx?ch.o:tr(ch.o,semi);
   if(v&&v!==auto&&v!==ch.v){ch.v=v;render()}else if(!v){ch.v=null;render()}
 });
 $('parse').onclick=build;
 $('reset').onclick=()=>{blocks.forEach(b=>b.forEach(l=>l.c&&l.c.forEach(c=>c.v=null)));render()};
 $('up').onclick=()=>{semi=(semi+1)%12;sync();render()};
 $('dn').onclick=()=>{semi=(semi+11)%12;sync();render()};
-$('tkey').onchange=()=>{const o=IDX[$('okey').value];if(o!==undefined){semi=((+$('tkey').value-o)%12+12)%12;render()}};
+$('tkey').onchange=()=>{const k=kp();if(k){semi=((+$('tkey').value-k.i)%12+12)%12;render()}};
 ['okey','acc'].forEach(i=>$(i).oninput=()=>{sync();render()});
 ['title','artist','font','fs','ncol','cc','showkey'].forEach(i=>$(i).oninput=render);
 $('load').onclick=async()=>{
