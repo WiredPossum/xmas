@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chord Sheet Maker</title>
+<meta name="claude:search" content="A chord sheet maker for Cifra Club songs. Paste a song or link, transpose to any key, edit single chords, pick fonts and sizes, and print a clean A4 PDF. Similar to Cifra Club's print view.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inconsolata:wght@400;700&family=IBM+Plex+Mono:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root{--bg:#f4f1ec;--panel:#fff;--ink:#1d1b19;--mut:#6f6a63;--line:#ddd7cd;--acc:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171513;--panel:#221f1c;--ink:#f1ece4;--mut:#a39c91;--line:#3a352f;--acc:#fb923c}}
+:root[data-theme="dark"]{--bg:#171513;--panel:#221f1c;--ink:#f1ece4;--mut:#a39c91;--line:#3a352f;--acc:#fb923c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+.app{display:grid;grid-template-columns:340px 1fr;gap:20px;padding:20px;max-width:1300px;margin:auto}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+textarea{height:130px;font:12px/1.3 monospace;resize:vertical}
+button{cursor:pointer;width:auto;background:var(--acc);color:#fff;border:0;font-weight:600}button.g{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row button{flex:0 0 auto}
+.step{display:flex;align-items:center;gap:8px}.step b{min-width:38px;text-align:center}
+.step button{padding:6px 14px}
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+.stage{overflow:auto;padding-bottom:30px}
+#sheet{--fs:11pt;--cc:#000;background:#fff;color:#000;width:210mm;min-height:297mm;margin:0 auto;padding:16mm 16mm;box-shadow:0 6px 30px rgba(0,0,0,.25);font-family:'Courier Prime','Courier New',monospace;font-size:var(--fs);line-height:1.25}
+#sheet h2{font:700 1.45em/1.2 inherit;margin:0 0 .15em;font-family:'Courier Prime',monospace;text-align:center}
+#sheet h2 small{font-size:.6em}.art{text-align:center;margin-bottom:1.1em;color:#444;font-size:.85em}
+#cols{column-gap:10mm}
+.blk{break-inside:avoid;margin-bottom:.9em}
+.cl{position:relative;height:1.25em;white-space:pre}
+.cl span{position:absolute;font-weight:700;color:var(--cc);cursor:text;outline:none;padding:0 1px;border-radius:2px}
+.cl span:hover,.cl span:focus{background:#fde68a}
+.ly{white-space:pre}.sec{font-weight:700;text-transform:uppercase;margin-bottom:.2em}
+@media (max-width:900px){.app{grid-template-columns:1fr}aside{position:static;max-height:none}.stage{overflow-x:auto}}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}aside{display:none}.app{display:block;padding:0}.stage{overflow:visible;padding:0}#sheet{box-shadow:none;margin:0;width:100%}.cl span:hover{background:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>🎸 Chord Sheet Maker</h1>
+  <p class="sub">Cifra Club → clean A4 sheet</p>
+
+  <label>Cifra Club link</label>
+  <div class="row"><input id="url" placeholder="https://www.cifraclub.com.br/artist/song/"><button id="load">Load</button></div>
+  <div class="note" id="msg">Link loading works when this file is hosted on your own site or opened locally. Otherwise paste the text below.</div>
+
+  <label>Or paste chords + lyrics</label>
+  <textarea id="raw"></textarea>
+  <div class="row" style="margin-top:6px"><button id="parse">Build sheet</button><button class="g" id="reset">Reset chord edits</button></div>
+
+  <label>Title / Artist</label>
+  <div class="row"><input id="title" value="Mande Um Sinal"><input id="artist" value="Marina Sena"></div>
+
+  <label>Key (original → target)</label>
+  <div class="row"><input id="okey" value="D" style="max-width:70px"><select id="tkey"></select></div>
+  <label>Transpose</label>
+  <div class="step"><button class="g" id="dn">−</button><b id="st">0</b><button class="g" id="up">+</button>
+    <select id="acc" style="flex:1"><option value="s">Sharps ♯</option><option value="f">Flats ♭</option></select></div>
+
+  <label>Font</label>
+  <select id="font"><option>Courier Prime</option><option>Courier New</option><option>Inconsolata</option><option>IBM Plex Mono</option><option>JetBrains Mono</option><option>Space Mono</option></select>
+  <div class="row"><div><label>Size (pt)</label><input id="fs" type="number" min="7" max="22" step=".5" value="11"></div>
+  <div><label>Columns</label><select id="ncol"><option>1</option><option>2</option></select></div>
+  <div><label>Chord color</label><input id="cc" type="color" value="#000000" style="padding:2px;height:34px"></div></div>
+  <div class="row"><label style="margin:12px 0 0"><input type="checkbox" id="showkey" checked style="width:auto"> Show key in title</label></div>
+
+  <div class="note" style="margin-top:14px"><b>Edit a chord:</b> click it on the sheet, type, press Enter.<br><b>Save as PDF:</b> use Export → PDF on this page. If you saved this file, press Ctrl/Cmd+P and pick A4, margins “None”.</div>
+</aside>
+<div class="stage"><div id="sheet"></div></div>
+</div>
+<script>
+const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const IDX={};SH.forEach((n,i)=>IDX[n]=i);FL.forEach((n,i)=>IDX[n]=i);
+const CH=/^[A-G][#b]?(maj|min|m|M|dim|aug|sus|add|º|°|\+|-|\d|\(|\)|#|b)*(\/[A-G][#b]?)?$/;
+const $=id=>document.getElementById(id);
+let blocks=[],semi=0;
+$('raw').value=`D7M
+Mande um sinal
+Am7             G7M
+Alguma vez me telefone
+Gm7                    D7M
+Mande uma carta ou apareça no jornal
+Am7                 G7M
+Pra eu pelo menos ler seu nome
+
+D7M      Am7                  G7M
+Me ignorar é fácil, eu quero ver
+     Gm7             D7M
+Me olhar e não me querer
+       Am7            G7M
+Eu quero, ah, eu quero ver
+              Gm7
+Hum, eu quero você`;
+$('tkey').innerHTML=SH.map((n,i)=>`<option value="${i}">${FL[i]===n?n:n+' / '+FL[i]}</option>`).join('');
+
+function name(i){return ($('acc').value==='s'?SH:FL)[((i%12)+12)%12]}
+function tr(c,s){return c.replace(/(^|\/)([A-G][#b]?)/g,(m,p,n)=>p+name(IDX[n]+s))}
+function parse(txt){
+  const out=[];let cur=[],pend=null;
+  const flush=()=>{if(cur.length)out.push(cur);cur=[]};
+  txt.replace(/\r/g,'').split('\n').forEach(l=>{
+    const toks=[...l.matchAll(/\S+/g)];
+    if(!l.trim()){flush();return}
+    if(/^\s*\[.*\]\s*$/.test(l)){flush();cur.push({t:'sec',x:l.trim().replace(/[\[\]]/g,'')});return}
+    if(toks.length&&toks.every(m=>CH.test(m[0]))){
+      cur.push({t:'ch',c:toks.map(m=>({col:m.index,o:m[0],v:null}))});
+    } else cur.push({t:'ly',x:l.replace(/\s+$/,'')});
+  });
+  flush();return out;
+}
+function render(){
+  const s=$('sheet');s.style.setProperty('--fs',$('fs').value+'pt');s.style.setProperty('--cc',$('cc').value);
+  s.style.fontFamily=`'${$('font').value}','Courier New',monospace`;
+  const k=$('showkey').checked&&IDX[$('okey').value]!==undefined?` <small>Tom: ${tr($('okey').value,semi)}</small>`:'';
+  let h=`<h2>${esc($('title').value)}${k}</h2><div class="art">${esc($('artist').value)}</div>`;
+  h+=`<div id="cols" style="column-count:${$('ncol').value}">`;
+  blocks.forEach((b,bi)=>{h+='<div class="blk">';b.forEach((l,li)=>{
+    if(l.t==='sec')h+=`<div class="sec">${esc(l.x)}</div>`;
+    else if(l.t==='ly')h+=`<div class="ly">${esc(l.x)}</div>`;
+    else h+='<div class="cl">'+l.c.map((c,ci)=>`<span contenteditable="plaintext-only" spellcheck="false" data-p="${bi}.${li}.${ci}" style="left:${c.col}ch">${esc(c.v??tr(c.o,semi))}</span>`).join('')+'</div>';
+  });h+='</div>'});
+  s.innerHTML=h+'</div>';
+  $('st').textContent=(semi>0?'+':'')+semi;
+}
+function esc(t){return t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
+function build(){blocks=parse($('raw').value);semi=0;sync();render()}
+function sync(){const o=IDX[$('okey').value];if(o!==undefined)$('tkey').value=((o+semi)%12+12)%12}
+$('sheet').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('sheet').addEventListener('focusout',e=>{
+  const p=e.target.dataset&&e.target.dataset.p;if(!p)return;
+  const [b,l,c]=p.split('.').map(Number),ch=blocks[b][l].c[c],v=e.target.textContent.trim();
+  const auto=tr(ch.o,semi);
+  if(v&&v!==auto&&v!==ch.v){ch.v=v;render()}else if(!v){ch.v=null;render()}
+});
+$('parse').onclick=build;
+$('reset').onclick=()=>{blocks.forEach(b=>b.forEach(l=>l.c&&l.c.forEach(c=>c.v=null)));render()};
+$('up').onclick=()=>{semi=(semi+1)%12;sync();render()};
+$('dn').onclick=()=>{semi=(semi+11)%12;sync();render()};
+$('tkey').onchange=()=>{const o=IDX[$('okey').value];if(o!==undefined){semi=((+$('tkey').value-o)%12+12)%12;render()}};
+['okey','acc'].forEach(i=>$(i).oninput=()=>{sync();render()});
+['title','artist','font','fs','ncol','cc','showkey'].forEach(i=>$(i).oninput=render);
+$('load').onclick=async()=>{
+  const u=$('url').value.trim(),m=$('msg');
+  if(!/cifraclub\./.test(u)){m.textContent='Paste a cifraclub.com or cifraclub.com.br link.';return}
+  m.textContent='Loading…';
+  try{
+    const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(u));
+    const d=new DOMParser().parseFromString(await r.text(),'text/html');
+    const pre=d.querySelector('pre');if(!pre)throw 0;
+    $('raw').value=pre.textContent;
+    const t=d.querySelector('h1'),a=d.querySelector('h2 a,.t3 a'),k=d.querySelector('#cifra_tom a,#cifra_tom');
+    if(t)$('title').value=t.textContent.trim();if(a)$('artist').value=a.textContent.trim();
+    if(k){const q=k.textContent.trim().match(/[A-G][#b]?/);if(q)$('okey').value=q[0]}
+    build();m.textContent='Loaded ✓';
+  }catch(e){m.textContent='Could not load from this page (browser security blocks it here). Open the song on Cifra Club, copy the chords and paste them above.'}
+};
+build();
+</script>
+</body>
+</html>
