@@ -106,7 +106,7 @@ function tr(c,s){if(!s)return c;return c.replace(/(^|\/)([A-G][#b]?)/g,(m,p,n)=>
 function kp(){const m=$('okey').value.trim().match(/^([A-G][#b]?)(.*)$/);return m?{i:IDX[m[1]],s:m[2]}:null}
 let gotKey=false;
 function pre(t){
-  t=t.replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').replace(/\r/g,'').replace(/\[([^\]]+)\]\(https?:[^)]*\)/g,'$1');
+  t=t.replace(/\p{Cf}/gu,'').replace(/\p{Zs}/gu,' ').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').replace(/\r/g,'').replace(/\[([^\]]+)\]\(https?:[^)]*\)/g,'$1');
   const L=t.split('\n');let ti=-1;
   for(let i=0;i<Math.min(L.length,8);i++)if(/^\s*(tom|key)\s*:/i.test(L[i])){ti=i;break}
   if(ti>=0){const q=L[ti].split(':')[1].trim().match(/^[A-G][#b]?m?/);if(q){$('okey').value=q[0];gotKey=true}
@@ -146,7 +146,7 @@ function render(){
 function esc(t){return t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
 function build(){gotKey=false;blocks=parse(pre($('raw').value));semi=0;
   if(!gotKey){for(const b of blocks)for(const l of b)if(l.t==='ch'&&!gotKey){const c=l.c.find(x=>!x.fx);if(c){$('okey').value=c.o.match(/^[A-G][#b]?/)[0];gotKey=true}}}
-  sync();render();const n=blocks.flat().filter(l=>l.t==='ch').reduce((a,l)=>a+l.c.filter(c=>!c.fx).length,0);$('stat').textContent=n?`✓ ${n} chords detected`:'⚠ No chords detected, check the pasted text'}
+  sync();render();const n=blocks.flat().filter(l=>l.t==='ch').reduce((a,l)=>a+l.c.filter(c=>!c.fx).length,0);$('stat').textContent=n?`✓ ${n} chords detected`:'⚠ No chords detected. Odd characters in paste: '+([...new Set($('raw').value.match(/[^\x00-\x7F]/g)||[])].filter(c=>!/[\u00C0-\u00FF]/.test(c)).slice(0,8).map(c=>'U+'+c.codePointAt(0).toString(16).toUpperCase()).join(' ')||'none')}
 function sync(){const k=kp();$('tkey').innerHTML=[...Array(12)].map((_,i)=>`<option value="${i}">${name(i)}${k?k.s:''}</option>`).join('');if(k)$('tkey').value=((k.i+semi)%12+12)%12}
 $('sheet').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('sheet').addEventListener('focusout',e=>{
